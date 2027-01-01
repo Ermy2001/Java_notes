@@ -154,26 +154,32 @@ if (unknownObject instanceof ScienceFiction syfy) {
 - **Guards rules:** prevents calling code from bypassing constraints.
 - **Valid state:** new instances are always initialized with valid data.
 
-#### Composition & Encapsulation (General Rules)
+#### Composition, Encapsulation & Factory Method
 
-- **Hide internal parts (Delegation):** Do not let outside code reach into internal objects via getters.
-  - ❌ Bad (breaks encapsulation): `car.getEngine().ignite()`
-  - ✅ Good (high-level method): `car.start()` — internally calls `engine.ignite()`
-- **Enforce valid initialization via constructors:** Provide a constructor for required data/parts.
-  - Omitting it forces callers to use setters manually → bypasses class rules & can create invalid state.
+- **Encapsulate how objects & parts are created:**
+  - **Composition (`HAS A`):** pass parts via constructor (enforces valid initialization).
+  - **Delegation (Hiding parts):** don't expose internal objects via getters — expose high-level methods instead (`car.start()` ✅ vs `car.getEngine().ignite()` ❌).
+  - **Factory Method:** hide *which* class is instantiated by using a creation method instead of `new`.
 
 ```java
 class Car {
-    private final Engine engine;                  // hidden part (composition)
+    private final Engine engine;                  // 1. hidden part (composition)
 
-    Car(Engine engine) { this.engine = engine; }  // enforce valid init via constructor
+    Car(Engine engine) { this.engine = engine; }  // 2. valid init via constructor
 
-    public void start() {                         // high-level public interface
-        engine.ignite();                          // delegates internally; no getEngine() exposed
+    public void start() {                         // 3. high-level public interface
+        engine.ignite();                          //    delegates internally (no getEngine())
     }
 }
+
+// Factory Method: hides creation logic / picks concrete subclass at runtime
+Animal a = AnimalFactory.create("dog");           // instead of: new Dog()
 ```
 
+- **Why Factory over `new`?**
+  - Hides creation logic & can return an interface/superclass based on input.
+  - Easy to extend with new subclasses without changing caller code.
+  - (`new` always creates one exact class; Factory decides the concrete class at runtime.)
 #### Encapsulation Principles
 1. Create constructors for valid initialization.
 2. Make fields `private`.

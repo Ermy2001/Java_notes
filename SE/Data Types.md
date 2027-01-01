@@ -1,17 +1,18 @@
 
 Primitive data types are only placeholders in memory for data, but you can only call methods on Wrappers.
 
-| Primitive | Wrapper   | Suffix               | bits | Size / Range (`+` / `-`)           | Default  |
-| --------- | --------- | -------------------- | ---- | ---------------------------------- | -------- |
-| byte      | Byte      |                      | 8    | -128 to 127                        | 0        |
-| short     | Short     |                      | 16   | -32_768 to 32_767                  | 0        |
-| int       | Integer   | 100                  | 32   | -2_147_483_648 to 2_147_483_647    | 0        |
-| long      | Long      | 100L - 100l          | 64   | -9_223_372_036_854_775_808 to ...  | 0L       |
-| float     | Float     | 5.2F - 5.2f - 5f -5F | 32   | 1.4E-45 to 3.4028235E38            | 0.0f     |
-| double    | Double    | 5.2 - 5D - 5d        | 64   | 4.9E-324 to 1.7976931348623157E308 | 0.0d     |
-| boolean   | Boolean   |                      |      |                                    | false    |
-| char      | Character | 'C' – '\uUNICODE'    | 16   | Single character                   | '\u0000' |
-|           | String    | "hi"                 |      |                                    | null     |
+| Primitive | Wrapper   | Suffix | Bits | Range / Size                     | Default  |
+| --------- | --------- | ------ | ---- | -------------------------------- | -------- |
+| byte      | Byte      |        | 8    | -128 to 127                      | 0        |
+| short     | Short     |        | 16   | -32,768 to 32,767                | 0        |
+| int       | Integer   | 100    | 32   | -2.14B to 2.14B                  | 0        |
+| long      | Long      | 100L   | 64   | -9.22E18 to 9.22E18              | 0L       |
+| float     | Float     | 5.2f   | 32   | ±3.4E38 (min positive 1.4E-45)   | 0.0f     |
+| double    | Double    | 5.2d   | 64   | ±1.8E308 (min positive 4.9E-324) | 0.0d     |
+| boolean   | Boolean   |        | JVM  | true / false                     | false    |
+| char      | Character | 'C'    | 16   | 0 to 65,535 ('\u0000'–'\uffff')  | '\u0000' |
+| -         | String    | "hi"   | -    | Immutable text (Object)          | null     |
+
 
 > **Overflow / Underflow:** data wraps around and continues processing.
 _________________________________
