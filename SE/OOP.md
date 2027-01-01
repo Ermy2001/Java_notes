@@ -1,3 +1,4 @@
+### Static vs Instance
 
 | Concept           | Static                                                                                      | Instance                                                   |
 | :---------------- | :------------------------------------------------------------------------------------------ | :--------------------------------------------------------- |
@@ -7,31 +8,21 @@
 | **Method Access** | `ClassName.methodName`                                                                      | `ObjectVariable.methodName`                                |
 
 - **Method Overloading:** Declaring a method more than once with a different type or number of arguments.
-_________________________________________
-- **Instantiating:** Creating an object of a class in memory and calling its constructor.
-```java
-ClassName obj = new ClassName(args);
-```
-__________________________________
-## OOP
+- **Instantiating:** Creating an object of a class in memory and calling its constructor:
+  ```java
+  ClassName obj = new ClassName(args);
+  ```
 
 ### Access Modifiers
 
-| Modifier | Access |
-| :--- | :--- |
-| `public` | Any class, any package |
+| Modifier    | Access                                      |
+| :---------- | :------------------------------------------ |
+| `public`    | Any class, any package                      |
 | `protected` | Same package + subclasses in other packages |
-| *(default)* | Same package only (package-private) |
-| `private` | Same class only |
+| *(default)* | Same package only (package-private)         |
+| `private`   | Same class only                             |
 
 > **Default field values:** `boolean` → `false`, numeric/`char` → `0`, references/`String` → `null`. (Local variables have **no** default value.)
-
-### Encapsulation & Getters / Setters
-
-- **Encapsulation:** hiding internal data (`private` fields) and exposing controlled access via public methods; protects object state from invalid changes.
-- **Getter:** returns a `private` field value (`getX()`).
-- **Setter:** sets a `private` field value (`setX()`), can validate data before assigning.
-- **Purpose:** control and protect access to private fields.
 
 ### Constructors
 
@@ -58,7 +49,7 @@ __________________________________
 - A constructor can use `this()` **or** `super()`, **never both**.
 - If `super()` is omitted, compiler inserts default `super()` (no-args). If parent has no no-args constructor → must explicitly call `super(args)`.
 
-### Inheritance & Polymorphism
+### Inheritance
 
 - `extends`: specifies the superclass (parent). **Single inheritance only** (one class).
 - Child = subclass; Parent = superclass.
@@ -68,14 +59,123 @@ __________________________________
   - calls `super.method()` and extends functionality.
 - **Overloading vs Overriding:** overloading = same class, different params; overriding = subclass redefines parent method.
 
+### Polymorphism & Typing
+
 #### Polymorphism
-> **Meaning:** "many forms" — the **same method call** behaves differently depending on the **actual object** at runtime.
+- **Meaning:** "many forms" — the **same method call** behaves differently depending on the object's **runtime type**.
+- Declared (compile-time) type must have a relationship with runtime type (via inheritance + overriding).
+- Enables generic code: one declared type (e.g., `Movie`) can hold many runtime types (`Comedy`, `Adventure`, ...).
 
-- **Runtime polymorphism (Overriding):**
-  ```java
-  Animal a = new Dog(); // parent reference -> child object
-  a.sound();            // calls Dog's sound() ("woof"), not Animal's
-  ```
-- **Compile-time polymorphism (Overloading):** same method name, different parameters.
-- **Benefits:** simpler code + easy extensibility (add new subclasses without changing caller code).
+| Type | Mechanism | Resolved at | Example |
+| :--- | :--- | :--- | :--- |
+| **Runtime polymorphism** | Overriding | Runtime | `Animal a = new Dog(); a.sound();` |
+| **Compile-time polymorphism** | Overloading | Compile-time | `print(int)` vs `print(String)` |
 
+- **Benefits:** simpler code + easy extensibility.
+
+#### Compile-time vs. Runtime Typing
+
+| Concept | Meaning |
+| :--- | :--- |
+| **Compile-time type** | Declared type: left of `=`, return type, parameter type (or inferred by `var`) |
+| **Runtime type** | Actual object created/returned at execution |
+
+- **Assignability rule (inheritance):** A runtime instance can be assigned to its own type, a parent type, or any ancestor up to `java.lang.Object`.
+- **Why differ?** Because of polymorphism.
+
+#### `var` & Local Variable Type Inference (LVTI — Java 10+)
+
+- `var`: contextual keyword; compiler infers the **compile-time type**.
+- **Benefits:** readability, less boilerplate.
+- **Restrictions (local variables only):**
+  - ❌ Not for class fields
+  - ❌ Not in method signatures (parameters / return type)
+  - ❌ Not without assignment
+  - ❌ Not assigned `null` literal
+
+```java
+var airplane = Movie.getMovie("C", "Airplane"); // inferred as Movie
+var plane = new Comedy("Airplane");             // inferred as Comedy
+```
+
+#### Checking Runtime Type
+
+**1. `getClass().getSimpleName()`**
+```java
+if (unknownObject.getClass().getSimpleName() == "Comedy") {
+    Comedy c = (Comedy) unknownObject;
+    c.watchComedy();
+}
+```
+
+**2. `instanceof` Operator**
+- Left: reference variable — Right: type name (no quotes) → returns `boolean`.
+```java
+if (unknownObject instanceof Adventure) {
+    ((Adventure) unknownObject).watchAdventure();
+}
+```
+
+**3. Pattern Matching for `instanceof` (Java 16+)**
+```java
+if (unknownObject instanceof ScienceFiction syfy) {
+    syfy.watchScienceFiction(); // auto-typed, no cast needed
+}
+```
+
+### Inheritance vs. Composition
+
+| Aspect | Inheritance | Composition |
+| :--- | :--- | :--- |
+| Relationship | **IS A** | **HAS A** |
+| Mechanism | `extends` | Pass parts (objects) via constructor |
+| Example | `Dog` **is a** `Animal` | `PC` **has a** `Monitor`, `Motherboard`, `ComputerCase` |
+
+- **Design tip:** Don't put attributes that don't fit all subclasses in the parent (e.g., `DigitalProduct` doesn't need `width/height/depth`). Put them in a separate `Dimensions` class and use **HAS A** only where needed.
+
+### Why Composition is Preferred over Inheritance
+
+| Reason | Explanation |
+| :--- | :--- |
+| **More flexible** | Add/remove parts with less downstream impact |
+| **Reuse outside hierarchy** | Share behavior via components instead of forcing parent-child inheritance |
+| **Preserves encapsulation** | Inheritance may force subclasses to access parent state/behavior directly |
+| **Avoids bloated subclasses** | Hierarchy changes affect all subclasses; a subclass may inherit unneeded functionality |
+
+### Encapsulation & Hiding Parts
+
+- **Encapsulation:** Hiding internal data (`private` fields) and exposing controlled access via public methods; protects object state from invalid changes.
+- **"Public interface" (not Java `interface` keyword):** The public members/methods exposed to calling code; everything else is internal/private.
+- **Getter / Setter:** `getX()` returns a `private` field; `setX()` sets it (can validate before assigning). Use setters **sparingly** — only when needed.
+
+#### Benefits
+- **Black box:** internal changes don't affect outside code.
+- **Full control:** class keeps control over its data.
+- **Guards rules:** prevents calling code from bypassing constraints.
+- **Valid state:** new instances are always initialized with valid data.
+
+#### Composition & Encapsulation (General Rules)
+
+- **Hide internal parts (Delegation):** Do not let outside code reach into internal objects via getters.
+  - ❌ Bad (breaks encapsulation): `car.getEngine().ignite()`
+  - ✅ Good (high-level method): `car.start()` — internally calls `engine.ignite()`
+- **Enforce valid initialization via constructors:** Provide a constructor for required data/parts.
+  - Omitting it forces callers to use setters manually → bypasses class rules & can create invalid state.
+
+```java
+class Car {
+    private final Engine engine;                  // hidden part (composition)
+
+    Car(Engine engine) { this.engine = engine; }  // enforce valid init via constructor
+
+    public void start() {                         // high-level public interface
+        engine.ignite();                          // delegates internally; no getEngine() exposed
+    }
+}
+```
+
+#### Encapsulation Principles
+1. Create constructors for valid initialization.
+2. Make fields `private`.
+3. Use setters sparingly / only as needed.
+4. Expose only methods that calling code actually needs.
